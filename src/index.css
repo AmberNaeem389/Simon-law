@@ -1,0 +1,141 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Palette: law-library oxblood, document bone, courtroom copper */
+  --color-oxblood: #3f1219;
+  --color-oxblood-deep: #260a0f;
+  --color-bone: #f3eee4;
+  --color-parchment: #e7dece;
+  --color-ink: #1a1311;
+  --color-muted: #65564f;
+  --color-copper: #d08a5c;
+  --color-copper-deep: #8f4124;
+
+  --font-display: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+  body {
+    @apply bg-bone font-sans text-ink antialiased;
+    font-size: 0.975rem;
+    line-height: 1.7;
+    overflow-x: clip;
+  }
+  body, h1, h2, h3, h4 { font-kerning: normal; text-rendering: optimizeLegibility; }
+  h1, h2, h3, h4 { @apply font-display; font-weight: 600; text-wrap: balance; }
+  em { font-style: normal; }
+  p { text-wrap: pretty; }
+  section[tabindex]:focus-visible { outline: none; }
+  :focus-visible { outline: 2px solid var(--color-copper); outline-offset: 3px; }
+  ::selection { background: var(--color-copper); color: var(--color-ink); }
+  button { cursor: pointer; }
+}
+
+@utility label {
+  @apply font-sans text-[0.68rem] font-bold uppercase;
+  letter-spacing: 0.14em;
+}
+
+@utility display {
+  @apply font-display;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+@utility figure {
+  @apply font-display tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-12; }
+
+  .h-section { @apply display text-[clamp(2rem,3.5vw,3.25rem)]; }
+
+  /* Pill buttons: a colour sweep rises on hover and the arrow turns in its own disc. */
+  .btn {
+    @apply relative isolate inline-flex min-h-13 items-center justify-center gap-4 overflow-hidden rounded-full px-7 font-sans text-[0.9rem] font-semibold whitespace-nowrap;
+    transition: color 0.45s var(--ease-out-soft), border-color 0.45s, box-shadow 0.45s var(--ease-out-soft), transform 0.45s var(--ease-out-soft);
+  }
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--sweep);
+    transform: translateY(103%);
+    transition: transform 0.55s var(--ease-out-soft);
+  }
+  .btn:hover::before, .btn:focus-visible::before { transform: translateY(0); }
+  .btn:hover { box-shadow: 0 14px 30px -14px rgb(20 6 8 / 0.55); }
+  .btn:active { transform: scale(0.98); }
+  .btn:has(> svg:last-child) { padding-right: 0.375rem; }
+  .btn > svg { @apply size-4 shrink-0; }
+  .btn > svg:last-child {
+    @apply size-10 rounded-full p-3;
+    background: color-mix(in srgb, currentColor 13%, transparent);
+    transition: transform 0.5s var(--ease-out-soft);
+  }
+  .btn:hover > svg:last-child { transform: rotate(-45deg); }
+  @media (width < 40rem) { .btn:has(> svg:last-child) { justify-content: space-between; padding-left: 1.5rem; } }
+  .btn.btn-icon-lead { justify-content: center; padding-inline: 1.25rem; }
+  .btn-icon-lead > svg:last-child { @apply size-4 bg-transparent p-0; transform: none !important; }
+  .btn-copper { @apply bg-copper text-ink; --sweep: var(--color-bone); }
+  .btn-dark { @apply bg-oxblood text-bone; --sweep: var(--color-ink); }
+  .btn-ghost-light { @apply border border-bone/35 text-bone hover:border-bone hover:text-ink; --sweep: var(--color-bone); }
+  .btn-ghost-dark { @apply border border-ink/25 text-ink hover:border-ink hover:text-bone; --sweep: var(--color-ink); }
+
+  .hero-photo { animation: settle 2.8s var(--ease-out-soft) both; }
+  @keyframes settle { from { transform: scale(1.1); } to { transform: scale(1); } }
+
+  .link-line {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.45s var(--ease-out-soft);
+    padding-bottom: 3px;
+  }
+  .link-line:hover, .link-line:focus-visible, .group:hover .link-line { background-size: 100% 1px; }
+
+  .link-rule { @apply label inline-flex min-h-11 items-center gap-3 border-b border-current pb-1; }
+  .link-rule svg { @apply size-4 transition-transform duration-300; }
+  .link-rule:hover svg { transform: translate(3px, -3px); }
+
+  .field {
+    @apply mt-2 w-full rounded-xl border border-ink/20 bg-white/45 px-4 py-3 font-sans text-base text-ink transition-[border-color,box-shadow,background-color] duration-300 hover:border-ink/40;
+  }
+  .field:focus { @apply border-oxblood bg-white/80; box-shadow: 0 0 0 4px rgb(63 18 25 / 0.1); }
+  .field[aria-invalid='true'] { @apply border-2 border-copper-deep; }
+
+  .portrait { filter: saturate(0.78) contrast(1.02); transition: filter 0.5s, transform 0.8s var(--ease-out-soft); }
+  .group:hover .portrait, .group:focus-visible .portrait { filter: saturate(1.05); transform: scale(1.045); }
+
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.09;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  dialog { max-width: none; max-height: none; }
+  dialog::backdrop { background: rgb(20 6 8 / 0.9); }
+}
+
+body:has(dialog[open]) { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation: none !important; }
+}
